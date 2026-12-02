@@ -6,6 +6,7 @@ from botocore.config import Config
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg2.extras import RealDictCursor
+from auth import init_users_table, make_auth_routes
 
 app = FastAPI(title="Product APIs")
 app.add_middleware(
@@ -40,6 +41,10 @@ def get_connection():
         password=DB_PASSWORD,
         connect_timeout=5,
     )
+
+
+init_users_table(get_connection)
+app.include_router(make_auth_routes(get_connection))
 
 
 def make_image_url(key: str) -> str:
